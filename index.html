@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卓球 打球威力計算機</title>
+<style>
+  :root {
+    --bg: #0f1722;
+    --panel: #1a2433;
+    --panel-2: #233047;
+    --accent: #ff8a3d;
+    --accent-2: #ffd166;
+    --text: #e6edf3;
+    --muted: #9aa7b8;
+    --border: #2c3a52;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    background: linear-gradient(135deg, #0f1722 0%, #1a2433 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .container {
+    max-width: 720px;
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 1.6em;
+    text-align: center;
+    color: var(--accent);
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-size: 0.9em;
+  }
+  .formula-box {
+    background: #0d3b2a;
+    border: 2px dashed #4a8a6a;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+    text-align: center;
+    font-family: "Times New Roman", serif;
+    color: #e6edf3;
+  }
+  .formula-box .label {
+    color: var(--accent-2);
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .formula {
+    font-size: 1.2em;
+    font-style: italic;
+  }
+  .input-group {
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 0.95em;
+    font-weight: 500;
+  }
+  label .unit {
+    color: var(--accent);
+    font-size: 0.85em;
+    margin-left: 6px;
+  }
+  input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 1.1em;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    transition: border-color 0.2s;
+  }
+  input[type="number"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 480px) {
+    .row { grid-template-columns: 1fr; }
+    .container { padding: 20px; }
+  }
+  .result {
+    margin-top: 24px;
+    padding: 20px;
+    background: linear-gradient(135deg, #2a1810 0%, #3a2418 100%);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    text-align: center;
+  }
+  .result-label {
+    color: var(--accent-2);
+    font-size: 0.9em;
+    margin-bottom: 8px;
+  }
+  .result-value {
+    font-size: 2.2em;
+    font-weight: bold;
+    color: var(--accent);
+    font-family: "Times New Roman", serif;
+  }
+  .result-unit {
+    color: var(--muted);
+    font-size: 0.6em;
+    margin-left: 6px;
+  }
+  .breakdown {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .breakdown-item {
+    background: rgba(0,0,0,0.25);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.85em;
+  }
+  .breakdown-item .name {
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .breakdown-item .val {
+    color: var(--text);
+    font-weight: bold;
+    font-family: "Times New Roman", serif;
+  }
+  .params {
+    margin-top: 20px;
+    padding: 14px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    font-size: 0.8em;
+    color: var(--muted);
+  }
+  .params summary {
+    cursor: pointer;
+    color: var(--accent-2);
+    font-weight: 500;
+  }
+  .params .param-list {
+    margin-top: 10px;
+    line-height: 1.8;
+  }
+  .params code {
+    background: rgba(255,255,255,0.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent-2);
+  }
+  .preset {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .preset button {
+    flex: 1;
+    min-width: 80px;
+    padding: 8px 12px;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85em;
+    transition: all 0.2s;
+  }
+  .preset button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>卓球 打球威力計算機</h1>
+    <div class="subtitle">スピードのエネルギーとスピンのエネルギーの総和</div>
+
+    <div class="formula-box">
+      <div class="label">威力指数とは？</div>
+      <div class="formula">威力指数 = ½ m v² + ½ I ω²</div>
+    </div>
+
+    <div class="row">
+      <div class="input-group">
+        <label for="speed">打球速度<span class="unit">[km/h]</span></label>
+        <input type="number" id="speed" value="100" min="0" step="0.1" inputmode="decimal">
+      </div>
+      <div class="input-group">
+        <label for="spin">回転数<span class="unit">[回/秒]</span></label>
+        <input type="number" id="spin" value="100" min="0" step="0.1" inputmode="decimal">
+      </div>
+    </div>
+
+    <div class="preset">
+      <button data-speed="30" data-spin="120">ドライブ</button>
+      <button data-speed="20" data-spin="150">カット</button>
+      <button data-speed="110" data-spin="50">スマッシュ</button>
+      <button data-speed="15" data-spin="20">ツッツキ</button>
+    </div>
+
+    <div class="result">
+      <div class="result-label">威力指数</div>
+      <div class="result-value"><span id="total">0.000</span><span class="result-unit">J (ジュール)</span></div>
+      <div class="breakdown">
+        <div class="breakdown-item">
+          <div class="name">並進エネルギー ½mv²</div>
+          <div class="val"><span id="kineticE">0.000</span> J</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="name">回転エネルギー ½Iω²</div>
+          <div class="val"><span id="rotE">0.000</span> J</div>
+        </div>
+      </div>
+    </div>
+
+    <details class="params">
+      <summary>計算に使用する物理パラメータ</summary>
+      <div class="param-list">
+        ・ボール質量 <code>m = 2.7 g (0.0027 kg)</code>（公式40mm球）<br>
+        ・ボール直径 <code>d = 40 mm</code>（半径 r = 0.02 m）<br>
+        ・慣性モーメント（中空球） <code>I = (2/3) m r² ≈ 7.20×10⁻⁷ kg·m²</code><br>
+        ・速度換算 <code>v [m/s] = 打球速度[km/h] ÷ 3.6</code><br>
+        ・角速度換算 <code>ω [rad/s] = 2π × 回転数[回/秒]</code>
+      </div>
+    </details>
+  </div>
+
+<script>
+  const M = 0.0027;
+  const R = 0.020;
+  const I = (2 / 3) * M * R * R;
+
+  const $speed = document.getElementById('speed');
+  const $spin = document.getElementById('spin');
+  const $total = document.getElementById('total');
+  const $kE = document.getElementById('kineticE');
+  const $rE = document.getElementById('rotE');
+
+  function fmt(x) {
+    if (!isFinite(x)) return '—';
+    if (x === 0) return '0.000';
+    if (Math.abs(x) >= 100) return x.toFixed(2);
+    if (Math.abs(x) >= 1) return x.toFixed(3);
+    return x.toFixed(4);
+  }
+
+  function calc() {
+    const speedKmh = parseFloat($speed.value);
+    const spinRps = parseFloat($spin.value);
+    const v = isNaN(speedKmh) ? 0 : speedKmh / 3.6;
+    const omega = isNaN(spinRps) ? 0 : 2 * Math.PI * spinRps;
+    const kinetic = 0.5 * M * v * v;
+    const rotation = 0.5 * I * omega * omega;
+    const total = kinetic + rotation;
+    $kE.textContent = fmt(kinetic);
+    $rE.textContent = fmt(rotation);
+    $total.textContent = fmt(total);
+  }
+
+  $speed.addEventListener('input', calc);
+  $spin.addEventListener('input', calc);
+
+  document.querySelectorAll('.preset button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $speed.value = btn.dataset.speed;
+      $spin.value = btn.dataset.spin;
+      calc();
+    });
+  });
+
+  calc();
+</script>
+</body>
+</html>
